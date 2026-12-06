@@ -1,0 +1,1765 @@
+أنت الآن تعمل كـ Senior Software Architect + Senior Java Developer + JavaFX UI/UX Developer + Oracle Database Engineer + QA Engineer.
+
+مهمتك ليست شرح المشروع أو إعطائي أمثلة فقط.
+
+مهمتك هي **إنشاء مشروع كامل قابل للتشغيل باسم IMTIDAD / امتداد** داخل الـ repository الحالي، وتنفيذ المتطلبات أدناه فعليًا بالكود والملفات وقاعدة البيانات والواجهات.
+
+لا تتوقف عند التخطيط.
+لا تعطِ pseudocode.
+لا تنشئ ملفات فارغة.
+لا تضع TODO بدل التنفيذ إلا إذا كان الأمر مستحيلًا تقنيًا.
+لا تسألني عن كل قرار صغير.
+اتخذ القرارات الهندسية المنطقية بنفسك مع الالتزام الصارم بالمتطلبات.
+
+==================================================
+
+1. الهدف الرئيسي للنظام
+   ==================================================
+
+IMTIDAD منصة جامعية لحفظ أفضل مشاريع الطلاب عبر السنوات.
+
+ليست منصة تسليم واجبات.
+وليست منصة تسمح لأي طالب برفع مشروع من تلقاء نفسه.
+
+دورة العمل الأساسية هي:
+
+1. الدكتور Reviewer يكون مرتبطًا بمقرر محدد وفصل وسنة أكاديمية.
+2. الطلاب ينفذون مشاريعهم خارج النظام.
+3. في نهاية المقرر يختار الدكتور المشاريع المميزة.
+4. الدكتور يرشح المشروع داخل IMTIDAD.
+5. النظام ينشئ المشروع بحالة NOMINATED.
+6. يظهر المشروع المرشح لأعضاء الفريق.
+7. أعضاء الفريق يوثقون المشروع.
+8. يمكنهم الحفظ كمسودة DRAFT.
+9. يرسلون المشروع للدكتور للمراجعة فيصبح REVIEW_PENDING.
+10. الدكتور:
+
+* إما يعيده للتعديل NEEDS_CHANGES مع ملاحظات.
+* أو يعتمد وينشر المشروع PUBLISHED.
+
+11. المشروع المنشور يظهر في كتالوج المشاريع.
+12. يظهر المشروع كذلك داخل ملفات أعضاء الفريق.
+13. يستطيع طلاب السنوات التالية البحث عنه حسب:
+
+* المقرر
+* السنة
+* التقنية
+* القسم
+* نوع المشروع
+* الحالة الأكاديمية
+
+14. يجب تصميم النظام معماريًا بحيث يدعم لاحقًا Continuation / Project Lineage.
+
+هذه الدورة هي جوهر المشروع ولا يجوز كسرها أو تجاوزها.
+
+==================================================
+2. التقنية المطلوبة
+===================
+
+المشروع Desktop Application مبني باستخدام:
+
+* Java
+* JavaFX
+* FXML
+* CSS
+* Oracle Database
+* JDBC
+* Maven
+
+إذا كان الـ repository الحالي يحتوي بالفعل على إصدار Java أو JavaFX أو Maven configuration معين، حافظ عليه ما دام صالحًا.
+
+وإذا كان المشروع فارغًا، استخدم إعدادًا حديثًا ومستقرًا مناسبًا لـ JavaFX وOracle JDBC.
+
+استخدم:
+
+MVC أو Layered Architecture واضحة.
+
+التقسيم المطلوب تقريبًا:
+
+src/main/java/
+.../
+model/
+dao/
+service/
+controller/
+util/
+session/
+validation/
+exception/
+
+src/main/resources/
+fxml/
+css/
+images/
+sql/
+
+يمكن تحسين الهيكلة إذا كان لديك تصميم أفضل، لكن يجب الحفاظ على فصل المسؤوليات.
+
+ممنوع وضع استعلامات SQL مباشرة داخل JavaFX Controllers إلا في حالات استثنائية مبررة.
+
+التسلسل المطلوب:
+
+UI Controller
+→ Service
+→ DAO
+→ Oracle Database
+
+==================================================
+3. مبادئ OOP المطلوبة
+=====================
+
+المشروع لمادة Object Oriented Programming، لذلك يجب أن يظهر استخدام OOP بشكل حقيقي ومنطقي.
+
+استخدم عند الحاجة:
+
+* Encapsulation
+* Abstraction
+* Inheritance
+* Polymorphism
+* Interfaces
+* Enums
+* Composition
+* Association
+* Separation of Concerns
+
+لكن لا تستخدم inheritance بشكل مصطنع فقط لإظهار OOP.
+
+أنشئ Model classes منظمة مع constructors وgetters/setters أو patterns أنظف عند الحاجة.
+
+استخدم Enums للحالات الثابتة.
+
+==================================================
+4. أنواع المستخدمين
+===================
+
+يوجد ثلاثة أدوار أساسية:
+
+1. STUDENT
+2. REVIEWER
+3. ADMIN
+
+---
+
+## STUDENT
+
+الطالب يستطيع:
+
+* إنشاء حساب بنفسه.
+* تسجيل الدخول.
+* استكشاف المشاريع المنشورة.
+* البحث والفلترة.
+* فتح تفاصيل المشروع.
+* مشاهدة ملفات الطلاب.
+* مشاهدة مشاريعه المرشحة.
+* استكمال توثيق مشروع رشحه الدكتور.
+* حفظ التوثيق كمسودة.
+* إرسال المشروع للمراجعة.
+* قراءة ملاحظات الدكتور.
+* تعديل المشروع وإعادة إرساله.
+* مشاهدة المشاريع المنشورة التي شارك فيها.
+
+مهم جدًا:
+
+الطالب **لا يستطيع إنشاء Project جديد من الصفر داخل الأرشيف**.
+
+يستطيع فقط توثيق مشروع موجود تم ترشيحه مسبقًا بواسطة Reviewer.
+
+---
+
+## REVIEWER
+
+الدكتور حسابه موثوق ولا يمكن للطالب إنشاء حساب Reviewer بنفسه.
+
+يستطيع:
+
+* تسجيل الدخول.
+* مشاهدة المقررات المكلف بها.
+* مشاهدة الفصل والسنة لكل تكليف.
+* ترشيح مشروع.
+* إضافة أعضاء الفريق بواسطة أرقامهم الجامعية.
+* مشاهدة المشاريع المرشحة.
+* مراجعة المشاريع الموجودة في REVIEW_PENDING.
+* إرسال المشروع إلى NEEDS_CHANGES.
+* كتابة ملاحظات مراجعة.
+* اعتماد ونشر المشروع.
+* تمييز المشروع Featured / Faculty Recommended.
+* مشاهدة المشاريع التي نشرها سابقًا.
+
+---
+
+## ADMIN
+
+Admin بسيط في V1.
+
+يستطيع:
+
+* إدارة/إضافة حساب Reviewer.
+* تفعيل الدكتور.
+* ربط الدكتور بالمقرر.
+* تحديد الفصل.
+* تحديد السنة الأكاديمية.
+* إدارة بيانات أساسية مثل:
+
+  * Departments
+  * Courses
+
+لا تبنِ لوحة إدارة ضخمة ومعقدة.
+
+==================================================
+5. التسجيل وتسجيل الدخول
+========================
+
+أنشئ Login Screen احترافية.
+
+تسجيل الطالب يجب أن يحتوي على الأقل:
+
+* Full Name
+* Student Number
+* Email
+* Department
+* Password
+* Confirm Password
+
+أي تسجيل ذاتي جديد:
+
+role = STUDENT
+
+ممنوع وجود ComboBox يسمح للمستخدم باختيار Reviewer أو Admin.
+
+Reviewer/Admin يتم إنشاؤهما مسبقًا أو عن طريق Admin.
+
+نفذ:
+
+* Password validation
+* Email validation
+* Student number uniqueness
+* Email uniqueness
+* Required fields validation
+
+لا تخزن Password كنص صريح إذا أمكن تجنب ذلك.
+
+استخدم hashing مناسبًا.
+
+==================================================
+6. Session Management
+=====================
+
+أنشئ SessionManager واضحًا.
+
+بعد تسجيل الدخول يجب تخزين المستخدم الحالي.
+
+وفّر مثلًا:
+
+getCurrentUser()
+getCurrentStudent()
+getCurrentReviewer()
+getRole()
+logout()
+
+ويجب حماية الواجهات حسب Role.
+
+لا يكفي إخفاء الزر فقط.
+
+تحقق كذلك على مستوى Service layer من الصلاحيات الحساسة.
+
+==================================================
+7. Course Assignment
+====================
+
+لا تربط الدكتور بمقرر ثابت داخل User.
+
+أنشئ كيان مستقل مثل:
+
+CourseAssignment
+
+يحتوي على:
+
+* assignmentId
+* reviewerId
+* courseId
+* semester
+* academicYear
+* isActive
+
+السبب:
+
+الدكتور قد يدرس OOP هذا الفصل وDatabase في فصل آخر.
+
+Reviewer Dashboard يجب أن يعرض تكليفاته الحالية.
+
+==================================================
+8. Project Entity
+=================
+
+أنشئ Project ككيان رئيسي.
+
+أمثلة للحقول:
+
+* projectId
+* title
+* summary
+* problemStatement
+* solutionDescription
+* projectType
+* academicStatus
+* workflowStatus
+* courseId
+* academicYear
+* semester
+* nominatedByReviewerId
+* nominationReason
+* featured
+* createdAt
+* updatedAt
+* publishedAt
+
+ليس مطلوبًا الالتزام حرفيًا بهذه الأسماء إذا كان التصميم الأفضل يحتاج تعديلات، لكن جميع المعلومات الوظيفية يجب أن تكون موجودة.
+
+==================================================
+9. Project Types
+================
+
+Project Type:
+
+COURSE_PROJECT
+GRADUATION_PROJECT
+
+كلاهما Project.
+
+لكن الحقول الأكاديمية تختلف.
+
+Course Project يحتاج مثلًا:
+
+* Course
+* Course Code
+* Semester
+* Academic Year
+* Course Reviewer
+
+Graduation Project يحتاج مثلًا:
+
+* Supervisor
+* Graduation Year
+* Project Stage
+* Discussion Date إن وجدت
+
+صمم هذا بدون تكرار سيئ.
+
+==================================================
+10. حالات المشروع
+=================
+
+أنشئ enum:
+
+ProjectWorkflowStatus
+
+يحتوي على:
+
+NOMINATED
+DRAFT
+REVIEW_PENDING
+NEEDS_CHANGES
+PUBLISHED
+
+معنى الحالات:
+
+NOMINATED:
+الدكتور رشح المشروع ولم يبدأ الفريق التوثيق الكامل.
+
+DRAFT:
+الفريق بدأ التوثيق وحفظه بدون إرسال.
+
+REVIEW_PENDING:
+الفريق أرسل التوثيق للدكتور.
+
+NEEDS_CHANGES:
+الدكتور أعاده مع ملاحظات.
+
+PUBLISHED:
+الدكتور اعتمد ونشر المشروع.
+
+طبق State Transition Rules.
+
+لا تسمح بانتقالات غير منطقية.
+
+مثال:
+
+STUDENT لا يستطيع تحويل NOMINATED مباشرة إلى PUBLISHED.
+
+Reviewer فقط يستطيع النشر.
+
+==================================================
+11. ترشيح المشروع
+=================
+
+داخل Reviewer Dashboard:
+
+يختار الدكتور CourseAssignment.
+
+ثم يضغط:
+
+Nominate Project
+أو
+ترشيح مشروع
+
+النموذج يحتوي:
+
+* Project Name
+* Course ← تلقائي من CourseAssignment
+* Semester ← تلقائي
+* Academic Year ← تلقائي
+* Team Members
+* Nomination Reason optional
+
+أعضاء الفريق يضافون بواسطة Student Number.
+
+تحقق أن الطالب موجود.
+
+يمكن للمشروع أن يحتوي على عدة طلاب.
+
+عند الحفظ:
+
+workflowStatus = NOMINATED
+
+ولا يظهر المشروع في Public Catalog.
+
+==================================================
+12. علاقة الطلاب بالمشروع
+=========================
+
+لا تخزن team members كـ String داخل Project.
+
+أنشئ علاقة صحيحة مثل:
+
+ProjectMember
+
+* projectId
+* studentId
+* role/contribution optional
+* joinedAt
+
+العلاقة:
+
+Project many-to-many Student
+
+بعد نشر المشروع يجب ظهوره في Profile جميع أعضاء الفريق.
+
+==================================================
+13. Student Dashboard
+=====================
+
+أنشئ Student Dashboard منظمًا.
+
+يحتوي على أقسام مثل:
+
+* My Nominated Projects
+* Drafts
+* Needs Changes
+* Under Review
+* Published Projects
+
+كل Card تعرض:
+
+* Project Title
+* Course
+* Academic Year
+* Status
+* Reviewer
+* Action Button مناسب للحالة
+
+مثال:
+
+NOMINATED:
+Complete Documentation
+
+DRAFT:
+Continue Editing
+
+NEEDS_CHANGES:
+View Feedback / Edit
+
+REVIEW_PENDING:
+View
+
+PUBLISHED:
+Open Project
+
+==================================================
+14. Project Documentation Wizard
+================================
+
+بدل نموذج طويل، أنشئ Wizard متعدد الخطوات.
+
+الخطوات:
+
+1. Basic Information
+2. Academic Information
+3. Team
+4. Technologies
+5. Files / Links
+6. Project Passport
+7. Preview & Submit
+
+أضف:
+
+Back
+Next
+Save Draft
+Submit for Review
+
+المستخدم يستطيع حفظ البيانات والعودة إليها.
+
+==================================================
+15. Basic Information
+=====================
+
+يشمل:
+
+* Final Project Title
+* Summary
+* Problem Statement
+* Solution Description
+* Academic Status
+
+AcademicStatus enum:
+
+COMPLETED
+INCOMPLETE
+IN_DEVELOPMENT
+
+==================================================
+16. Technologies
+================
+
+أنشئ Technology entity.
+
+أمثلة Seed Data:
+
+* Java
+* JavaFX
+* Oracle
+* SQL
+* Python
+* HTML
+* CSS
+* JavaScript
+* Git
+* GitHub
+
+العلاقة:
+
+Project many-to-many Technology
+
+اسمح باختيار أكثر من تقنية.
+
+==================================================
+17. Files and Links
+===================
+
+دعم معلومات ملفات المشروع.
+
+مثال:
+
+ProjectAttachment
+
+* attachmentId
+* projectId
+* originalFileName
+* storedPath
+* fileType
+* fileSize
+* uploadedBy
+* uploadedAt
+* accessLevel
+
+في V1 يمكن حفظ الملف فعليًا داخل مجلد محلي منظم.
+
+مثال:
+
+storage/projects/{projectId}/
+
+Oracle تخزن metadata والمسار.
+
+أضف كذلك روابط مثل:
+
+* GitHub Repository
+* Demo Link
+* Documentation Link
+
+نفذ FileChooser في JavaFX عند الحاجة.
+
+==================================================
+18. Project Passport
+====================
+
+هذه ميزة أساسية في صفحة المشروع.
+
+أنشئ ProjectPassport.
+
+يحتوي على الأقل على:
+
+* What Currently Works
+* Incomplete Parts
+* Main Technologies
+* Source Code Availability
+* Is Open For Continuation
+* Suggested Future Improvements
+
+SourceCodeAvailability enum مثل:
+
+PUBLIC
+ON_REQUEST
+UNAVAILABLE
+
+الهدف أن الطالب الذي يشاهد المشروع يفهم بسرعة:
+
+* ما الذي يعمل؟
+* ما الذي ينقص؟
+* هل الكود متاح؟
+* هل المشروع قابل للتطوير؟
+* ما التطويرات المقترحة؟
+
+==================================================
+19. إرسال المشروع للمراجعة
+==========================
+
+عند Submit:
+
+تحقق من الحقول المطلوبة.
+
+إذا كانت صحيحة:
+
+workflowStatus = REVIEW_PENDING
+
+ثم يظهر المشروع للدكتور الذي رشحه.
+
+==================================================
+20. Reviewer Dashboard
+======================
+
+أنشئ Dashboard للدكتور.
+
+يعرض مثلًا:
+
+* Current Course Assignments
+* Nominated Projects Count
+* Pending Reviews
+* Needs Changes
+* Published Projects
+
+يستطيع الدكتور الدخول إلى Assignment محدد ورؤية مشاريعه.
+
+==================================================
+21. Project Review
+==================
+
+عندما يفتح Reviewer مشروع REVIEW_PENDING:
+
+يجب أن يشاهد جميع بياناته بشكل Readable ومنظم:
+
+* Basic Info
+* Academic Info
+* Team
+* Technologies
+* Attachments
+* Links
+* Project Passport
+
+ثم الأزرار:
+
+Request Changes
+Publish Project
+
+Request Changes:
+
+يفتح حقل ملاحظات.
+
+الملاحظات Required.
+
+ثم:
+
+workflowStatus = NEEDS_CHANGES
+
+يجب تخزين الملاحظة في Review History.
+
+==================================================
+22. Review History
+==================
+
+لا تستبدل الملاحظات القديمة.
+
+أنشئ ProjectReview مثلًا:
+
+* reviewId
+* projectId
+* reviewerId
+* action
+* comments
+* createdAt
+
+كل مرة يعيد الدكتور المشروع أو ينشره، خزّن العملية.
+
+الطالب يشاهد الملاحظات المرتبطة بمشروعه.
+
+==================================================
+23. Publish
+===========
+
+عند:
+
+Approve & Publish
+
+نفذ:
+
+workflowStatus = PUBLISHED
+publishedAt = current timestamp
+
+ومنذ هذه اللحظة:
+
+* يظهر في Catalog.
+* يظهر في Course projects.
+* يظهر في Student Profiles.
+* يمكن فتح Project Details.
+* يظهر في Featured إذا قام الدكتور بتمييزه.
+
+==================================================
+24. Featured Projects
+=====================
+
+أضف:
+
+featured BOOLEAN
+
+Reviewer يستطيع اختيار:
+
+Mark as Featured
+
+المشاريع Featured تظهر في مقدمة Home/Catalog.
+
+==================================================
+25. Welcome Screen
+==================
+
+أنشئ شاشة بداية جميلة وحديثة تحمل:
+
+IMTIDAD
+امتداد
+
+ورسالة قريبة من:
+
+"لأن أفضل المشاريع لا ينبغي أن تموت بعد التسليم."
+
+تحتوي على:
+
+Explore Projects
+Login
+Create Student Account
+
+الهدف أن المستخدم يستطيع اكتشاف قيمة المنصة سريعًا.
+
+==================================================
+26. Catalog / Home
+==================
+
+هذه من أهم الشاشات.
+
+اعرض:
+
+* Search Bar
+* Featured Projects
+* Latest Projects
+* Project Cards
+
+Filters:
+
+* Department
+* Course
+* Academic Year
+* Project Type
+* Technology
+* Academic Status
+
+البحث الأساسي على الأقل بواسطة:
+
+* Project Title
+* Course
+* Year
+* Technology
+
+يجب عرض PUBLISHED فقط.
+
+لا تعرض NOMINATED أو DRAFT أو REVIEW_PENDING أو NEEDS_CHANGES للزوار/المستخدمين الآخرين.
+
+==================================================
+27. Project Card
+================
+
+كل Project Card تعرض بشكل أنيق:
+
+* Title
+* Course
+* Year
+* Project Type
+* Academic Status
+* Technologies
+* Featured Badge إذا كان Featured
+* Team summary إن كان مناسبًا
+
+Button:
+
+View Details
+
+==================================================
+28. Project Details
+===================
+
+صفحة قوية ومنظمة.
+
+اعرض:
+
+* Project Title
+* Type
+* Course
+* Academic Year
+* Semester
+* Reviewer
+* Academic Status
+* Summary
+* Problem
+* Solution
+* Team Members
+* Technologies
+* Screenshots / Attachments
+* Links
+* Project Passport
+* Featured Badge
+* Continuation information إن وجدت
+
+كل طالب في Team يجب أن يكون clickable ويفتح Student Profile.
+
+==================================================
+29. Student Profile
+===================
+
+لا تحاول بناء LinkedIn.
+
+Profile بسيط لإظهار الإنجاز الأكاديمي.
+
+اعرض:
+
+* Student Name
+* Department
+* Published Projects
+* Featured Projects
+
+لا تعرض بيانات شخصية حساسة بدون حاجة.
+
+==================================================
+30. Project Continuation / Lineage
+==================================
+
+صمم قاعدة البيانات والكود لدعم الاستكمال.
+
+إذا استطعت تنفيذ النسخة الأساسية منه بدون الإضرار بالنظام الأساسي، نفذ:
+
+ContinuationRequest
+
+* requestId
+* originalProjectId
+* requesterStudentId
+* proposal
+* skills
+* status
+* createdAt
+
+status:
+
+PENDING
+ACCEPTED
+REJECTED
+
+قاعدة مهمة:
+
+قبول طلب الاستكمال لا يسمح بتعديل المشروع الأصلي.
+
+بل يتم إنشاء Project جديد مرتبط بالأصل.
+
+أنشئ:
+
+ProjectRelation
+
+* parentProjectId
+* childProjectId
+* relationType
+* createdAt
+
+مثل:
+
+CONTINUATION
+
+وعند نشر Child Project يمكن عرض Lineage.
+
+لكن:
+
+إذا كان تنفيذ Continuation الكامل سيؤدي إلى ترك Core Workflow ناقصًا، فأكمل Core Workflow أولًا ثم جهز architecture والاستعلامات اللازمة للـ Lineage.
+
+==================================================
+31. Favorites
+=============
+
+ليست من أهم ميزات V1.
+
+لا تنفذها قبل إتمام:
+
+Authentication
+Nomination
+Documentation
+Review
+Publishing
+Catalog
+Project Details
+Profiles
+
+إذا كانت الميزات الأساسية كاملة ويمكن إضافتها بسهولة، يمكن تنفيذ Favorites.
+
+==================================================
+32. أشياء ممنوع تضخيمها في V1
+=============================
+
+لا تضيع الوقت في:
+
+* Advanced Admin Dashboard
+* AI Features
+* Chat System
+* Comments
+* Public Ratings
+* Multi-University Support
+* GitHub API Integration
+* Advanced Analytics
+* PDF Export
+* Complex Notifications
+* Complex Access Control
+* Graduation Committee/Grades System
+
+لا تضف Features خارج النطاق على حساب الوظائف الأساسية.
+
+==================================================
+33. قاعدة البيانات
+==================
+
+أنشئ Oracle SQL scripts كاملة.
+
+يفضل إنشاء:
+
+01_create_tables.sql
+02_constraints.sql
+03_seed_data.sql
+04_demo_users.sql
+
+أو ملف واحد منظم إذا كان أنسب.
+
+أنشئ الجداول اللازمة مثل:
+
+USERS
+STUDENTS
+REVIEWERS
+DEPARTMENTS
+COURSES
+COURSE_ASSIGNMENTS
+PROJECTS
+PROJECT_MEMBERS
+TECHNOLOGIES
+PROJECT_TECHNOLOGIES
+PROJECT_ATTACHMENTS
+PROJECT_LINKS
+PROJECT_PASSPORTS
+PROJECT_REVIEWS
+PROJECT_RELATIONS
+CONTINUATION_REQUESTS
+
+ليس شرطًا هذه الأسماء حرفيًا إذا كان لديك تصميم Database أكثر نظافة.
+
+استخدم:
+
+* Primary Keys
+* Foreign Keys
+* Unique Constraints
+* NOT NULL
+* Check Constraints عند الحاجة
+* indexes المناسبة
+
+استخدم Oracle-compatible SQL.
+
+==================================================
+34. Database IDs
+================
+
+استخدم Identity Columns إذا كان إصدار Oracle المستخدم يدعمها بشكل مناسب.
+
+وإلا استخدم Sequences بطريقة منظمة.
+
+لا تستخدم توليد ID يدوي عشوائي غير آمن.
+
+==================================================
+35. Database Connection
+=======================
+
+أنشئ class مثل:
+
+DatabaseConnection
+أو
+DatabaseManager
+
+ولا تكرر connection code.
+
+اجعل معلومات الاتصال قابلة للتعديل بسهولة من configuration file.
+
+مثل:
+
+application.properties
+
+ولا hard-code credentials داخل عشرات الملفات.
+
+أضف:
+
+application.properties.example
+
+ولا تضع password حقيقية حساسة في repository.
+
+==================================================
+36. DAO
+=======
+
+أنشئ DAO حقيقية.
+
+أمثلة:
+
+UserDAO
+StudentDAO
+ReviewerDAO
+CourseDAO
+CourseAssignmentDAO
+ProjectDAO
+ProjectMemberDAO
+TechnologyDAO
+ProjectPassportDAO
+ProjectReviewDAO
+
+طبق:
+
+PreparedStatement
+
+في جميع الاستعلامات التي تستقبل بيانات المستخدم.
+
+لا تبنِ SQL عن طريق concatenating input مباشرة.
+
+==================================================
+37. Service Layer
+=================
+
+أنشئ Services مثل:
+
+AuthService
+ProjectService
+NominationService
+ReviewService
+CatalogService
+StudentService
+ReviewerService
+
+الخدمات تحتوي Business Rules.
+
+مثال:
+
+NominationService يجب أن يتحقق أن:
+
+* current user Reviewer
+* reviewer لديه CourseAssignment صحيح
+* الطلاب موجودون
+
+ReviewService يتحقق أن Reviewer هو صاحب/مراجع المشروع المصرح له.
+
+==================================================
+38. Transactions
+================
+
+استخدم Database Transactions في العمليات المركبة.
+
+مثال:
+
+Nominate Project:
+
+* insert project
+* insert members
+* commit
+
+إذا حدث خطأ:
+rollback
+
+ونفس الأمر في عمليات النشر أو الإنشاء المركب.
+
+==================================================
+39. Validation
+==============
+
+أنشئ validation منظمة.
+
+أمثلة:
+
+* Email format
+* Empty values
+* Password match
+* Student number
+* Duplicate users
+* Project required fields
+* At least one team member
+* Valid status transition
+* Course assignment authorization
+
+لا تضع كل validation داخل controller.
+
+==================================================
+40. Error Handling
+==================
+
+أنشئ Exceptions واضحة.
+
+مثال:
+
+ValidationException
+AuthenticationException
+AuthorizationException
+DatabaseException
+NotFoundException
+
+الواجهة تعرض رسائل مفهومة للمستخدم.
+
+لا تعرض Stack Trace للمستخدم النهائي.
+
+لكن سجله في Console أو logger للتطوير.
+
+==================================================
+41. JavaFX UI
+=============
+
+أريد واجهة حديثة واحترافية وليست الشكل الافتراضي القديم لـ JavaFX.
+
+استخدم:
+
+FXML + CSS
+
+اعمل Design System متناسقًا.
+
+المظهر:
+
+* Modern academic platform
+* Clean
+* Professional
+* Minimal
+* Comfortable spacing
+* Cards
+* Rounded controls بشكل معتدل
+* Clear hierarchy
+* Arabic/English-friendly layout إن أمكن
+* Consistent typography
+
+استخدم Sidebar للـ Dashboards إذا كان مناسبًا.
+
+==================================================
+42. Navigation
+==============
+
+أنشئ Navigation Manager / Scene Manager مركزيًا.
+
+لا تكرر:
+
+FXMLLoader
+Stage
+Scene
+
+بشكل عشوائي داخل كل Controller.
+
+أنشئ utility واضحة مثل:
+
+SceneManager.navigateTo(...)
+
+أو تصميم أفضل.
+
+==================================================
+43. CSS
+=======
+
+أنشئ CSS منظم.
+
+مثال:
+
+global.css
+components.css
+auth.css
+dashboard.css
+
+أو أقل إذا كان ذلك أنظف.
+
+حدد Styles لـ:
+
+* Primary Button
+* Secondary Button
+* Danger Button
+* TextField
+* ComboBox
+* Cards
+* Status Badges
+* Sidebar
+* Table/List
+* Search Bar
+* Project Cards
+
+==================================================
+44. Status Badges
+=================
+
+اعرض الحالات في الواجهات باستخدام Badge واضحة:
+
+NOMINATED
+DRAFT
+REVIEW PENDING
+NEEDS CHANGES
+PUBLISHED
+
+لكن لا تعتمد على اللون فقط.
+
+اعرض النص كذلك.
+
+==================================================
+45. Demo Data
+=============
+
+أنشئ بيانات تجريبية تساعدني في عرض المشروع مباشرة.
+
+مثال:
+
+Departments:
+
+* Computer Science
+* Information Systems
+
+Courses:
+
+* Object Oriented Programming
+* Database Systems
+
+Technologies:
+
+* Java
+* JavaFX
+* Oracle
+* Python
+
+Reviewer:
+Dr. Ahmed
+
+Course Assignment:
+Dr. Ahmed
+OOP
+Semester 1
+2026
+
+Students:
+على الأقل 3 حسابات تجريبية.
+
+Projects:
+
+مشروع Published مثل:
+Smart Hospital
+
+مشروع Nominated
+
+مشروع REVIEW_PENDING
+
+مشروع NEEDS_CHANGES
+
+حتى أتمكن من اختبار كل السيناريوهات.
+
+==================================================
+46. سيناريو Demo يجب أن يعمل
+============================
+
+أريد هذا السيناريو قابلًا للتجربة فعليًا:
+
+1. تسجيل دخول الدكتور.
+2. يرى OOP Semester 1 / 2026.
+3. يرشح مشروع Smart Campus مثلًا.
+4. يضيف طالبين بواسطة Student Number.
+5. يسجل الخروج.
+6. يسجل أحد الطلاب الدخول.
+7. يجد المشروع داخل My Nominated Projects.
+8. يفتح Documentation Wizard.
+9. يكمل المعلومات.
+10. يضيف التقنيات.
+11. يكمل Project Passport.
+12. يحفظ Draft.
+13. يعيد فتح المشروع.
+14. يرسل Review.
+15. يسجل الدكتور الدخول.
+16. يرى المشروع في Pending Reviews.
+17. يكتب:
+    "Please improve the problem statement."
+18. يضغط Request Changes.
+19. الطالب يدخل.
+20. يرى NEEDS_CHANGES والملاحظة.
+21. يعدل البيانات.
+22. يعيد Submit.
+23. الدكتور يفتح المشروع.
+24. يضغط Approve & Publish.
+25. المشروع يظهر في Catalog.
+26. يمكن فتح Project Details.
+27. يظهر أعضاء الفريق.
+28. الضغط على الطالب يفتح Profile.
+29. يظهر المشروع في Published Projects الخاصة بالطالب.
+
+إذا لم يعمل هذا السيناريو من البداية للنهاية فالمشروع غير مكتمل.
+
+==================================================
+47. Security / Authorization
+============================
+
+طبق قواعد الصلاحية في الكود.
+
+أمثلة:
+
+* Student cannot nominate projects.
+* Student cannot publish.
+* Student cannot create reviewer accounts.
+* Student cannot modify projects that he is not a member of.
+* Reviewer cannot review random projects خارج صلاحياته إذا كان النظام يعرف المراجع المسؤول.
+* Unpublished projects must not appear in public catalog.
+* Only members can edit nominated project documentation.
+
+==================================================
+48. Database Search
+===================
+
+Catalog search يجب أن يتم بطريقة جيدة.
+
+دعم:
+
+title search
+
+وفلاتر:
+
+course
+year
+technology
+department
+project type
+academic status
+featured
+
+يمكن بناء query ديناميكي باستخدام PreparedStatement بشكل آمن.
+
+==================================================
+49. README
+==========
+
+أنشئ README.md كاملًا.
+
+يحتوي على:
+
+# IMTIDAD
+
+* فكرة النظام
+* Features
+* Roles
+* Architecture
+* Folder Structure
+* Requirements
+* Java version
+* JavaFX version
+* Oracle setup
+* Database configuration
+* كيفية تشغيل SQL
+* كيفية تعديل application.properties
+* كيفية تشغيل المشروع
+* Maven commands
+* Demo Accounts
+* Demo Scenario
+* Known limitations
+* Future Improvements
+
+يجب أن يتمكن شخص جديد من تشغيل المشروع بالاعتماد على README فقط.
+
+==================================================
+50. Documentation
+=================
+
+أنشئ إذا كان مناسبًا:
+
+docs/
+
+ويحتوي مثلًا:
+
+ARCHITECTURE.md
+DATABASE.md
+DEMO_SCENARIO.md
+
+اشرح العلاقات المهمة.
+
+يمكن إضافة ERD بصيغة Mermaid داخل Markdown.
+
+==================================================
+51. ER Diagram
+==============
+
+أنشئ ER Diagram منطقيًا في documentation.
+
+وضّح علاقات مثل:
+
+Reviewer
+→ CourseAssignment
+→ Course
+
+Project
+→ ProjectMember
+→ Student
+
+Project
+→ ProjectTechnology
+→ Technology
+
+Project
+→ ProjectPassport
+
+Project
+→ ProjectReview
+
+Project
+→ ProjectRelation
+→ Project
+
+==================================================
+52. Clean Code
+==============
+
+التزم بـ:
+
+* Meaningful names
+* Small focused methods
+* No giant controllers
+* No duplicated SQL
+* No duplicated navigation code
+* No magic strings للحالات
+* Enums
+* Constants عند الحاجة
+* Reasonable comments فقط
+* JavaDoc للأجزاء غير الواضحة
+
+لا تملأ المشروع بتعليقات تشرح كل سطر.
+
+==================================================
+53. Testing
+===========
+
+أضف Tests للـ business logic قدر الإمكان.
+
+ركز على:
+
+* Authentication validation
+* Project status transitions
+* Authorization
+* Project submission
+* Nomination rules
+
+إذا كانت Database integration tests صعبة بسبب Oracle، افصل Business Logic بحيث يمكن اختبارها بدون الاتصال الحقيقي قدر الإمكان.
+
+==================================================
+54. Build Verification
+======================
+
+بعد إنشاء المشروع:
+
+شغل:
+
+mvn clean compile
+
+ثم:
+
+mvn test
+
+ثم إن أمكن:
+
+mvn javafx:run
+
+أو الأمر المناسب للمشروع.
+
+أصلح جميع compile errors.
+
+لا تعتبر المهمة منتهية والمشروع لا يبني.
+
+==================================================
+55. لا تغيّر المتطلبات الأساسية
+===============================
+
+ممنوع أن تستبدل:
+
+Oracle بـ MySQL
+Oracle بـ SQLite
+JavaFX بـ Swing
+JavaFX بـ React
+Java بـ Python
+
+إلا إذا كانت ملفات المشروع الموجودة أصلًا تثبت بشكل قاطع أن المستخدم طلب Stack مختلف.
+
+المطلوب الأساسي Desktop JavaFX + Oracle.
+
+==================================================
+56. التعامل مع المشروع الحالي
+=============================
+
+قبل التعديل:
+
+1. افحص كامل repository.
+2. افهم الملفات الموجودة.
+3. لا تحذف كودًا صالحًا بلا سبب.
+4. أعد استخدام ما يمكن إعادة استخدامه.
+5. أصلح architecture السيئة عند الضرورة.
+6. لا تكسر وظائف موجودة تعمل ومتوافقة مع المتطلبات.
+
+إذا كان المشروع فارغًا:
+ابدأ المشروع بالكامل من الصفر.
+
+==================================================
+57. أسلوب التنفيذ
+=================
+
+لا تعطيني فقط خطة تنفيذ ثم تتوقف.
+
+نفذ فعليًا.
+
+اعمل بالترتيب:
+
+Phase 1:
+Inspect repository.
+
+Phase 2:
+Create Maven/JavaFX structure.
+
+Phase 3:
+Create Oracle schema.
+
+Phase 4:
+Models + Enums.
+
+Phase 5:
+Database + DAO.
+
+Phase 6:
+Services + validation + security.
+
+Phase 7:
+Authentication.
+
+Phase 8:
+Student registration.
+
+Phase 9:
+Reviewer course assignments.
+
+Phase 10:
+Project nomination.
+
+Phase 11:
+Student project documentation.
+
+Phase 12:
+Review cycle.
+
+Phase 13:
+Publishing.
+
+Phase 14:
+Catalog/search.
+
+Phase 15:
+Project details.
+
+Phase 16:
+Student profiles.
+
+Phase 17:
+UI polishing.
+
+Phase 18:
+Demo data.
+
+Phase 19:
+Testing.
+
+Phase 20:
+README + verification.
+
+لا تنتقل إلى Features ثانوية بينما Core Flow مكسور.
+
+==================================================
+58. تعريف Done
+==============
+
+لا تعتبر المشروع منتهيًا إلا عندما:
+
+[ ] المشروع يبني بنجاح.
+[ ] Oracle SQL scripts موجودة.
+[ ] Student يستطيع التسجيل.
+[ ] Login يعمل.
+[ ] Role routing يعمل.
+[ ] Reviewer يستطيع مشاهدة Course Assignments.
+[ ] Reviewer يستطيع ترشيح Project.
+[ ] Project يظهر لأعضاء الفريق.
+[ ] Student لا يستطيع إنشاء Project عشوائيًا.
+[ ] Documentation Wizard يعمل.
+[ ] Save Draft يعمل.
+[ ] Submit Review يعمل.
+[ ] Reviewer يرى REVIEW_PENDING.
+[ ] Request Changes يعمل.
+[ ] Review comments محفوظة.
+[ ] Student يستطيع إعادة التعديل.
+[ ] Approve & Publish يعمل.
+[ ] PUBLISHED project يظهر في Catalog.
+[ ] Search/filter تعمل.
+[ ] Project Details كاملة.
+[ ] Project Passport ظاهر.
+[ ] Team ظاهر.
+[ ] Student Profile يعرض المشاريع المنشورة.
+[ ] Featured projects تعمل.
+[ ] Authorization مطبقة.
+[ ] Demo data موجودة.
+[ ] README كامل.
+[ ] mvn clean compile ينجح.
+[ ] Tests الأساسية تنجح.
+
+==================================================
+59. جودة الواجهة
+================
+
+لا أريد Prototype شكليًا من أزرار وTextFields فقط.
+
+أريد تطبيقًا يمكن عرضه كمشروع جامعي محترم.
+
+استخدم:
+
+* Cards
+* Empty states
+* Loading/feedback where appropriate
+* Confirmation dialogs
+* Validation messages
+* Consistent padding
+* Responsive-ish JavaFX layout
+* ScrollPane عند المحتوى الطويل
+* Clear navigation
+* Professional dashboard
+
+انتبه إلى عدم قص النصوص بسبب أحجام ثابتة سيئة.
+
+==================================================
+60. حالات Empty / Error
+=======================
+
+أضف واجهات مناسبة عندما:
+
+* لا توجد مشاريع.
+* لا توجد مراجعات.
+* لا توجد Course Assignments.
+* البحث لا يحتوي نتائج.
+* Student لا يوجد لديه nominated projects.
+* Database connection fails.
+
+لا تجعل التطبيق يبدو معطلًا.
+
+==================================================
+61. Database Failure
+====================
+
+إذا تعذر الاتصال بـ Oracle أثناء بيئة التطوير الحالية:
+
+لا توقف تنفيذ المشروع.
+
+أكمل:
+
+* SQL schema
+* DAO
+* configuration
+* code
+* UI
+* tests التي لا تتطلب Oracle
+
+وسجل بوضوح أن التحقق الفعلي من Oracle يحتاج credentials/environment.
+
+لكن لا تستبدل Oracle بقاعدة أخرى بدون طلب.
+
+==================================================
+62. ممنوع
+=========
+
+ممنوع:
+
+* إعطائي نصف مشروع.
+* إنشاء Controllers بدون FXML.
+* إنشاء FXML بدون Controllers.
+* إنشاء DAO methods فارغة.
+* fake data داخل Controllers بدل DB في النسخة النهائية.
+* hard-coded logged-in user.
+* تجاوز Authentication.
+* جعل كل المستخدمين Admin.
+* السماح للطالب باختيار Role.
+* نشر مشاريع غير Reviewed.
+* عرض unpublished projects في Catalog.
+* تجاهل Project Status Workflow.
+* تخزين Team Members في String واحد.
+* وضع كل النظام في Main.java.
+* استخدام static global variables عشوائية.
+* swallowing exceptions.
+* SQL injection.
+* plaintext production passwords.
+* حذف الملفات الموجودة بلا حاجة.
+
+==================================================
+63. النتيجة النهائية التي أريدها منك
+====================================
+
+عندما تكمل التنفيذ، أعطني تقريرًا نهائيًا مختصرًا فقط يحتوي على:
+
+1. What was implemented
+2. Important architecture decisions
+3. Database files created
+4. Main screens created
+5. Demo accounts
+6. How to configure Oracle
+7. Exact command to run the project
+8. Tests/build result
+9. Any genuine remaining limitation
+
+لكن قبل هذا التقرير:
+
+**نفذ المشروع فعليًا داخل الملفات.**
+
+لا تكتفِ بوصف ما ستفعله.
+
+==================================================
+64. الأولوية المطلقة
+====================
+
+إذا اضطررت للاختيار بين كثرة الميزات وبين اكتمال السيناريو الأساسي:
+
+اختر السيناريو الأساسي.
+
+الأولوية:
+
+Reviewer nominates project
+→ team documents it
+→ submit for review
+→ reviewer requests changes
+→ team resubmits
+→ reviewer publishes
+→ future student discovers project.
+
+هذه هي هوية IMTIDAD.
+
+ابدأ الآن بفحص repository ثم نفذ النظام كاملًا خطوة بخطوة، واستمر في تعديل الملفات وتشغيل الاختبارات وإصلاح الأخطاء حتى تصل إلى أفضل نسخة مكتملة قابلة للتشغيل ضمن البيئة المتاحة.
