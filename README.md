@@ -11,7 +11,7 @@
 [![Oracle](https://img.shields.io/badge/Oracle-XE-red?logo=oracle&logoColor=white)](https://www.oracle.com/database/technologies/xe-downloads.html)
 [![Maven](https://img.shields.io/badge/Build-Maven-C71A36?logo=apachemaven&logoColor=white)](https://maven.apache.org/)
 [![Shiraa 2026](https://img.shields.io/badge/Shiraa%202026-Project%20No.%20155-1f7a5c)](#)
-[![AI](https://img.shields.io/badge/AI-Offline%20TF--IDF-purple)](#-ai-module)
+[![AI](https://img.shields.io/badge/AI-Hybrid%20LLM%20%2B%20TF--IDF-purple)](#-ai-module)
 
 **A smart university archive** that preserves the best student projects,
 understands your search in Arabic, suggests the right project for you to
@@ -68,10 +68,14 @@ flowchart LR
 
 ## 🤖 AI Module
 
-Three features that run **fully offline with no API key** — classical AI
-(Arabic text normalisation + TF-IDF + cosine similarity) with explicit
-rules, not a large language model. Full details in
-[`AI_MODULE.md`](AI_MODULE.md).
+A **hybrid** AI module: retrieval, ranking and duplicate detection are
+classical and fully offline (Arabic text normalisation + TF-IDF +
+cosine similarity + explicit rules), with an **optional LLM layer**
+(`AiLlmClient`, OpenAI-compatible protocol, default Google Gemini
+`gemini-2.5-flash`) that writes the passport's suggested improvements
+and a reviewer note when an API key is configured. With no key or no
+connection, everything falls back to the rules automatically — the app
+works either way. Full details in [`AI_MODULE.md`](AI_MODULE.md).
 
 1. **Semantic search + continuation recommender** (`AiSearchService`) —
    understands plain Arabic (normalising hamza forms, ta marbuta, and
@@ -83,8 +87,9 @@ rules, not a large language model. Full details in
    decides** — the decision always belongs to the professor.
 3. **Project Passport draft + duplicate detection**
    (`AiPassportService`) — an editable draft generated from the
-   documentation by declared rules; it lives on screen only and is never
-   saved automatically.
+   documentation by declared rules (suggested improvements written by
+   the LLM when a key is configured); it lives on screen only and is
+   never saved automatically.
 
 > Design principle: AI suggests and assists; humans decide.
 
@@ -96,7 +101,7 @@ rules, not a large language model. Full details in
 | UI | JavaFX 21.0.2 · FXML · CSS (8 screens, light/dark themes) |
 | Database | Oracle XE · JDBC (`ojdbc11`) · 18 tables |
 | Build | Maven |
-| AI | Arabic normalisation + TF-IDF + cosine similarity (offline) |
+| AI | Hybrid: Arabic normalisation + TF-IDF + cosine similarity (offline) + optional LLM (Gemini, OpenAI-compatible) with rules fallback |
 
 ## 🏗️ Architecture
 
