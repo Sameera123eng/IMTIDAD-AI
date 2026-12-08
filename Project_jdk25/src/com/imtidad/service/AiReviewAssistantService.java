@@ -1,6 +1,7 @@
 package com.imtidad.service;
 
 import com.imtidad.contract.IAiReviewAssistantService;
+import com.imtidad.util.AiLlmClient;
 import com.imtidad.util.AiTextUtil;
 import model.Project;
 import model.ProjectDocumentation;
@@ -34,6 +35,12 @@ import java.util.List;
  * the most similar project. Similarity is a reason for the reviewer
  * to look — two projects can legitimately resemble each other (same
  * course, same stack) — it is never proof of copying.</p>
+ *
+ * <p>When an LLM API key is configured (see {@link AiLlmClient}), one
+ * extra suggested note written by the language model is appended,
+ * grounded only in the documentation and the checklist result. The
+ * score, checklist and duplicate logic never change, and offline or
+ * without a key the report is exactly the deterministic one.</p>
  *
  * <p><b>This service never decides.</b> It has no approve / publish /
  * reject method and it changes no status. The reviewer reads the
@@ -130,6 +137,19 @@ public class AiReviewAssistantService implements IAiReviewAssistantService {
             suggestedNotes.add("درجة الجاهزية " + score + " من 100 — المشروع قريب من الاكتمال، أكمل العناصر المتبقية فقط.");
         } else {
             suggestedNotes.add("درجة الجاهزية " + score + " من 100 — التوثيق مكتمل، والقرار النهائي يبقى للمراجع.");
+        }
+
+        // Optional LLM note: appended only, never affects score or decision.
+        AiLlmClient llm = new AiLlmClient();
+        if (llm.isConfigured()) {
+            llm.ask("أنت مساعد مراجعة أكاديمي يكتب بالعربية الفصحى البسيطة. "
+                            + "اعتمد فقط على التوثيق المعطى، ولا تخترع معلومات، ولا تتخذ قرار قبول أو رفض.",
+                    "اكتب ملاحظة مراجعة واحدة قصيرة (جملتان كحد أقصى) عن أهم ما يجب أن ينتبه له المراجع "
+                            + "في هذا المشروع. درجة الجاهزية المحسوبة بالقواعد: " + score + " من 100. "
+                            + "العناصر الناقصة: " + (missingItems.isEmpty() ? "لا شيء" : String.join("؛ ", missingItems))
+                            + "\nالتوثيق:\n" + documentation.documentText())
+                    .ifPresent(note -> suggestedNotes.add(
+                            "ملاحظة النموذج اللغوي (" + llm.modelName() + "): " + note));
         }
 
         return new ReadinessReport(score, List.copyOf(checklist), List.copyOf(missingItems),

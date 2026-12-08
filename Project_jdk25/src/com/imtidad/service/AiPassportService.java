@@ -1,6 +1,7 @@
 package com.imtidad.service;
 
 import com.imtidad.contract.IAiPassportService;
+import com.imtidad.util.AiLlmClient;
 import com.imtidad.util.AiTextUtil;
 import model.Project;
 import model.ProjectDocumentation;
@@ -45,10 +46,13 @@ import java.util.List;
  * is a warning to look at, never proof of copying.</p>
  *
  * <p>The result is always a draft ({@code draft = true}). The student
- * or reviewer edits it before it is shown in the catalogue. This is
- * rule-based generation, not an LLM: it can summarise and derive what
- * is already in the documentation; it cannot know what the student
- * never wrote.</p>
+ * or reviewer edits it before it is shown in the catalogue. Generation
+ * is hybrid: when an LLM API key is configured (see
+ * {@link AiLlmClient}), the suggested-improvements field is written by
+ * the language model from the documentation alone; offline or without
+ * a key, the deterministic rules above produce it instead. Duplicate
+ * detection stays TF-IDF retrieval either way. Neither path can know
+ * what the student never wrote.</p>
  */
 public class AiPassportService implements IAiPassportService {
 
@@ -187,6 +191,21 @@ public class AiPassportService implements IAiPassportService {
             notes.add("التحسينات المقترحة: من نص الطالب نفسه.");
             return doc.getSuggestedImprovements().trim();
         }
+        // Hybrid generation: LLM when configured, rules otherwise.
+        AiLlmClient llm = new AiLlmClient();
+        if (llm.isConfigured()) {
+            java.util.Optional<String> generated = llm.ask(
+                    "أنت مساعد أكاديمي يكتب بالعربية الفصحى البسيطة. "
+                            + "اعتمد فقط على توثيق المشروع المعطى، ولا تخترع أي معلومة غير موجودة فيه.",
+                    "اكتب فقرة قصيرة واحدة (3 إلى 5 جمل) من التحسينات المستقبلية المقترحة لهذا المشروع الطلابي، "
+                            + "مبنية فقط على التوثيق التالي:\n" + documentationSummary(doc, duplicateWarning));
+            if (generated.isPresent()) {
+                notes.add("التحسينات المقترحة: مولّدة بنموذج لغوي (" + llm.modelName()
+                        + ") من التوثيق فقط — مسودة قابلة للتحرير.");
+                return generated.get();
+            }
+            notes.add("التحسينات المقترحة: تعذّر الوصول إلى النموذج اللغوي، فاستُخدمت القواعد الاحتياطية.");
+        }
         List<String> suggestions = new ArrayList<>();
         if (!hasText(doc.getRepositoryUrl(), 4)) {
             suggestions.add("انشر الكود في مستودع عام واربطه بالمشروع");
@@ -208,6 +227,31 @@ public class AiPassportService implements IAiPassportService {
         }
         notes.add("التحسينات المقترحة: مولّدة من الفجوات المكتشفة (" + suggestions.size() + " اقتراحات).");
         return String.join("؛ ", suggestions) + ".";
+    }
+
+    /** Plain-text summary of the documentation, used only as LLM input. */
+    private static String documentationSummary(ProjectDocumentation doc, String duplicateWarning) {
+        StringBuilder text = new StringBuilder();
+        if (doc.getProject() != null) {
+            appendField(text, "العنوان", doc.getProject().getTitle());
+            appendField(text, "المشكلة", doc.getProject().getProblemStatement());
+        }
+        appendField(text, "الملخص", doc.getSummary());
+        appendField(text, "الحل", doc.getSolutionDescription());
+        appendField(text, "التقنيات", String.join("، ", doc.getTechnologies()));
+        appendField(text, "ما الذي يعمل", doc.getWhatWorks());
+        appendField(text, "الأجزاء الناقصة", doc.getIncompleteParts());
+        if (doc.getCompletionPercentage() >= 0) {
+            appendField(text, "نسبة الاكتمال", doc.getCompletionPercentage() + "%");
+        }
+        appendField(text, "تحذير التشابه", duplicateWarning);
+        return text.toString();
+    }
+
+    private static void appendField(StringBuilder text, String label, String value) {
+        if (value != null && !value.isBlank()) {
+            text.append(label).append(": ").append(value.trim()).append('\n');
+        }
     }
 
     private static boolean hasText(String value, int minLength) {
