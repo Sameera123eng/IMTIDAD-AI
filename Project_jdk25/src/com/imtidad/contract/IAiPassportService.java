@@ -16,9 +16,12 @@ import java.util.List;
  * documentation the student actually wrote — nothing is invented from
  * thin air, and every generated value is marked as a draft.</p>
  *
- * <p>Honest limits: this is rule-based generation + TF-IDF duplicate
- * detection, not an LLM. It can summarise and derive what is already
- * in the documentation; it cannot know what the student never wrote.
+ * <p>Honest limits: generation is hybrid — an LLM writes the
+ * suggested-improvements field when an API key is configured
+ * (AiLlmClient), deterministic rules produce it otherwise — plus
+ * TF-IDF duplicate detection. It can summarise and derive what is
+ * already in the documentation; it cannot know what the student
+ * never wrote.
  * The generated passport is a draft the student or reviewer edits
  * before it is shown in the catalogue — it is never published as-is
  * and never replaces the student's own words.</p>

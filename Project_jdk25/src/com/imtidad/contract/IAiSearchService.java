@@ -10,8 +10,10 @@ import java.util.Optional;
  * AI search contract (feature 1 of the IMTIDAD AI module).
  *
  * <p>Semantic search over published projects, in Arabic, plus a
- * continuation recommender. The implementation is classical TF-IDF +
- * cosine similarity ({@code AiTextUtil}) — no LLM, no external API.
+ * continuation recommender. Retrieval is classical TF-IDF +
+ * cosine similarity ({@code AiTextUtil}) — deterministic and offline;
+ * the module's LLM generation lives in the passport and reviewer
+ * features, not in ranking.
  * Scores are similarity scores in [0, 1], not judgements of quality:
  * a high score means "the texts are about the same thing".</p>
  */

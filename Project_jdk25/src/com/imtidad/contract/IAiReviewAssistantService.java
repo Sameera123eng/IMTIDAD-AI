@@ -20,10 +20,12 @@ import java.util.List;
  *       as in {@code ReviewService.submitProjectDecision}.</li>
  * </ul>
  *
- * <p>The checks are rules, not a model: every point in the score comes
+ * <p>The checks are rules: every point in the score comes
  * from a named, weighted checklist item, and the duplicate warning is
  * TF-IDF cosine similarity above a stated threshold — similarity is
- * evidence the reviewer should look at, never proof of copying.</p>
+ * evidence the reviewer should look at, never proof of copying. When
+ * an LLM API key is configured, one extra model-written suggested
+ * note is appended; it never affects the score or any decision.</p>
  */
 public interface IAiReviewAssistantService {
 
