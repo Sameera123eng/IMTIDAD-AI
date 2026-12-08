@@ -1,8 +1,21 @@
-# IMTIDAD Database Configuration Template
+# IMTIDAD Configuration Template
 # 1. Copy this file to config.properties
 # 2. Fill in your real Oracle credentials
 # 3. Do NOT commit config.properties to version control
+
 # Optional: override with environment variables ORACLE_URL, ORACLE_USER, ORACLE_PASSWORD
 db.url=jdbc:oracle:thin:@localhost:1521:XE
 db.user=CHANGE_ME
 db.password=CHANGE_ME
+
+# --- Optional LLM (large language model) settings ---
+# The app works fully WITHOUT these: search, duplicate detection and
+# passport generation fall back to the built-in TF-IDF + rules engine.
+# To enable LLM-written passport improvements and reviewer notes, put a
+# free Google Gemini API key (from Google AI Studio) in ai.api.key, or
+# set the AI_API_KEY environment variable. Never commit a real key.
+# Any OpenAI-compatible provider works via ai.base.url / ai.model
+# (or AI_BASE_URL / AI_MODEL environment variables).
+ai.api.key=CHANGE_ME
+ai.base.url=https://generativelanguage.googleapis.com/v1beta/openai
+ai.model=gemini-2.5-flash
