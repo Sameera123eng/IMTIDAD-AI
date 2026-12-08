@@ -17,11 +17,23 @@
 understands your search in Arabic, suggests the right project for you to
 continue, and helps professors review it before publishing.
 
-[About](#-about) · [Features](#-features) · [AI Module](#-ai-module) · [Getting Started](#-getting-started)
+[About](#-about) · [Features](#-features) · [Screenshots](#-screenshots) · [Workflow](#-workflow) · [AI Module](#-ai-module) · [Tech Stack](#️-tech-stack) · [Getting Started](#-getting-started)
 
 </div>
 
 ---
+
+## 📑 Table of Contents
+
+- [📌 About](#-about)
+- [✨ Features](#-features)
+- [📸 Screenshots](#-screenshots)
+- [🔄 Workflow](#-workflow)
+- [🤖 AI Module](#-ai-module)
+- [👥 User Roles](#-user-roles)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🏗️ Architecture](#️-architecture)
+- [🚀 Getting Started](#-getting-started)
 
 ## 📌 About
 
@@ -50,20 +62,70 @@ one lineage tree, not as repeated copies.
 | 🌓 **Light & dark themes** | Full JavaFX interface with Arabic RTL support |
 | 🔐 **Role-based access** | `STUDENT` · `REVIEWER` · `ADMIN` |
 
+## 📸 Screenshots
+
+> Dark-theme interface. Data areas appear empty in these renders because
+> no live database is connected.
+
+### 🔐 Login & 🔎 Project Catalog
+
+Secure role-based sign-in, then a searchable catalog of published
+projects with Arabic semantic search.
+
+<table>
+  <tr>
+    <td width="50%"><h3 align="center">Login</h3><img src="docs/screenshots/login.png" alt="IMTIDAD login screen in dark theme" width="100%"/></td>
+    <td width="50%"><h3 align="center">Project Catalog</h3><img src="docs/screenshots/project-list.png" alt="IMTIDAD project catalog in dark theme" width="100%"/></td>
+  </tr>
+</table>
+
+### 🛂 Project Passport & 🧭 Documentation Wizard
+
+One unified passport card per project, documented through a guided
+six-step wizard.
+
+<table>
+  <tr>
+    <td width="50%"><h3 align="center">Project Passport</h3><img src="docs/screenshots/project-passport.png" alt="IMTIDAD project passport in dark theme" width="100%"/></td>
+    <td width="50%"><h3 align="center">Documentation Wizard</h3><img src="docs/screenshots/add-project-wizard.png" alt="IMTIDAD six-step documentation wizard in dark theme" width="100%"/></td>
+  </tr>
+</table>
+
+### 📋 Review Queue & 🌳 Continuation Lineage
+
+Professors review submissions with an AI readiness report, and every
+continuation grows the project's lineage tree.
+
+<table>
+  <tr>
+    <td width="50%"><h3 align="center">Review Queue</h3><img src="docs/screenshots/review-queue.png" alt="IMTIDAD review queue in dark theme" width="100%"/></td>
+    <td width="50%"><h3 align="center">Continuation Lineage</h3><img src="docs/screenshots/project-lineage.png" alt="IMTIDAD continuation lineage tree in dark theme" width="100%"/></td>
+  </tr>
+</table>
+
+### 🛡️ Admin Dashboard & 🎓 Student Registration
+
+Reference-data administration for admins, and guided account creation
+for new students.
+
+<table>
+  <tr>
+    <td width="50%"><h3 align="center">Admin Dashboard</h3><img src="docs/screenshots/admin-dashboard.png" alt="IMTIDAD admin dashboard in dark theme" width="100%"/></td>
+    <td width="50%"><h3 align="center">Student Registration</h3><img src="docs/screenshots/student-registration.png" alt="IMTIDAD student registration screen in dark theme" width="100%"/></td>
+  </tr>
+</table>
+
 ## 🔄 Workflow
 
 ```mermaid
 flowchart LR
-    A[🎓 Professor nominates] --> B[🧭 Student documents<br/>6 steps]
-    B --> C[📝 Draft<br/>DRAFT]
-    C --> D[📋 Review<br/>PENDING_REVIEW]
-    D -->|Changes needed| E[↩️ NEEDS_CHANGES]
-    E --> C
-    D -->|Accepted| F[🌐 Published<br/>PUBLISHED]
-    F --> G[🔎 Student finds it<br/>via smart search]
-    G --> H[🌳 Continuation request]
-    H -->|Accepted| I[🌱 New child project]
-    I --> B
+    A[🎓 NOMINATED<br/>Professor nominates] --> B[📝 DRAFT<br/>Student documents · 6 steps]
+    B --> C[📋 PENDING_REVIEW]
+    C -->|Changes requested| D[↩️ NEEDS_CHANGES]
+    D --> B
+    C -->|Accepted| E[🌐 PUBLISHED]
+    E --> F[🌳 Continuation<br/>new child project]
+    F --> B
 ```
 
 ## 🤖 AI Module
@@ -93,6 +155,14 @@ works either way. Full details in [`AI_MODULE.md`](AI_MODULE.md).
 
 > Design principle: AI suggests and assists; humans decide.
 
+## 👥 User Roles
+
+| Role | What they do |
+|---|---|
+| 🎓 **STUDENT** | Documents nominated projects, searches the catalog, requests continuations |
+| 👨‍🏫 **REVIEWER** | Nominates outstanding projects, reviews submissions, publishes or requests changes |
+| 🛡️ **ADMIN** | Manages reference data (departments, courses, technologies) |
+
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
@@ -120,8 +190,10 @@ Project_jdk25/
     │   ├── service/       # Business logic + AI services
     │   ├── dao/           # Database access
     │   ├── contract/      # Service interfaces
-    │   ├── model/         # Entities
-    │   └── util/          # Utilities (incl. Arabic text normalisation)
+    │   ├── exception/     # Domain exceptions
+    │   ├── util/          # Utilities (incl. Arabic text normalisation)
+    │   └── view/          # FXML screens (8)
+    ├── model/             # Entities
     ├── sql/               # Database schema
     └── config.properties.example
 ```
