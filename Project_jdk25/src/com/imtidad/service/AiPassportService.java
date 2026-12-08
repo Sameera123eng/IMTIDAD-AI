@@ -78,7 +78,7 @@ public class AiPassportService implements IAiPassportService {
         if (publishedProjects != null && !publishedProjects.isEmpty()) {
             int ownId = documentation.getProject() == null
                     ? -1 : documentation.getProject().getProjectId();
-            List<Project> others = publishedProjects.stream()
+            List<? extends Project> others = publishedProjects.stream()
                     .filter(project -> project != null && project.getProjectId() != ownId)
                     .toList();
             AiSearchService search = new AiSearchService();

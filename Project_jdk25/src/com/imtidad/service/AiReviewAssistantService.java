@@ -101,7 +101,7 @@ public class AiReviewAssistantService implements IAiReviewAssistantService {
         if (publishedProjects != null && !publishedProjects.isEmpty()) {
             int ownId = documentation.getProject() == null
                     ? -1 : documentation.getProject().getProjectId();
-            List<Project> others = publishedProjects.stream()
+            List<? extends Project> others = publishedProjects.stream()
                     .filter(project -> project != null && project.getProjectId() != ownId)
                     .toList();
             List<SimilarHit> hits = searchSimilar(documentation, others);
@@ -155,7 +155,7 @@ public class AiReviewAssistantService implements IAiReviewAssistantService {
      * is the same TF-IDF cosine similarity from {@link AiTextUtil}.
      */
     private List<SimilarHit> searchSimilar(
-            ProjectDocumentation documentation, List<Project> others) {
+            ProjectDocumentation documentation, List<? extends Project> others) {
         List<String> documents = new ArrayList<>();
         for (Project project : others) {
             documents.add(AiSearchService.documentText(project));

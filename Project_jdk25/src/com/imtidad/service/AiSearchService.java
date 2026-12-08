@@ -74,7 +74,7 @@ public class AiSearchService implements IAiSearchService {
         if (publishedProjects == null) {
             return Optional.empty();
         }
-        List<Project> publishedOnly = publishedProjects.stream()
+        List<? extends Project> publishedOnly = publishedProjects.stream()
                 .filter(project -> project != null
                         && project.getPublicationStatus() == PublicationStatus.PUBLISHED)
                 .toList();
